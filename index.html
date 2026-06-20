@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>СКС: Построй команду к IPO</title>
+<style>
+  :root{
+    --red:#E31E24; --gold:#e8b53a; --gold2:#f6d77a; --dark:#14110d; --panel:#1f1b14;
+    --panel2:#2a251b; --line:#3a3325; --text:#f3ead6; --muted:#a99b78;
+    --green:#4caf72; --redx:#e0594b; --blue:#5b8def;
+  }
+  *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:radial-gradient(circle at 50% -10%,#2a2418,#14110d 55%);
+       color:var(--text);min-height:100vh;padding:10px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:16px;margin:0;color:var(--gold);letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:11.5px;margin-top:2px}
+  .hdr{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand svg{height:22px;width:auto;flex:none}
+  .hdr-btns{display:flex;gap:6px;flex:none}
+  .icon-btn{background:var(--panel);border:1px solid var(--line);color:var(--gold2);
+            border-radius:9px;width:38px;height:38px;font-size:16px;cursor:pointer}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:11px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .stat .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .stat .val{font-size:16px;font-weight:700;margin-top:2px;line-height:1.1}
+  .stat .val small{font-size:10px;color:var(--muted);font-weight:400}
+
+  .ipo{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:9px}
+  .ipo .top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+  .bar{height:15px;background:#0e0c08;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .bar>div{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .5s}
+
+  .forecast{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+            padding:9px 12px;font-size:12.5px;margin-bottom:9px;line-height:1.6}
+  .forecast b{color:var(--gold2)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px;margin-bottom:10px}
+  .card h2{font-size:13px;margin:0 0 9px;color:var(--gold2);text-transform:uppercase;letter-spacing:.5px}
+
+  .role{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:8px}
+  .role .head{display:flex;align-items:center;gap:9px}
+  .role .ava{font-size:22px}
+  .role .nm{font-size:13.5px;font-weight:700;flex:1}
+  .role .cnt{font-size:13px;font-weight:700;color:var(--gold2);text-align:right;white-space:nowrap}
+  .role .desc{font-size:11px;color:var(--muted);margin:4px 0 7px;line-height:1.35}
+  .role .acts{display:flex;flex-wrap:wrap;gap:5px}
+  button{cursor:pointer;border-radius:8px;font-size:12px;font-weight:600;padding:7px 10px;
+         background:var(--panel);color:var(--text);border:1px solid var(--line);transition:.12s;min-height:34px}
+  button:active:not(:disabled){transform:scale(.96)}
+  button:disabled{opacity:.32;cursor:not-allowed}
+  .b-hire{background:var(--gold);color:#1a1407;border:1px solid transparent}
+  .b-fire{color:var(--redx);border-color:#4a2c28}
+  .b-train{color:var(--blue);border-color:#2c3a52;flex:1;min-width:130px}
+
+  .upg{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1px solid var(--line);
+       border-radius:9px;padding:8px 9px;margin-bottom:7px}
+  .upg .info{flex:1}
+  .upg .un{font-size:12.5px;font-weight:600}
+  .upg .ud{font-size:11px;color:var(--muted);margin-top:1px}
+  .upg.owned{opacity:.6}
+  .upg .owned-tag{font-size:11px;color:var(--green);font-weight:700}
+
+  .mood-row{display:flex;align-items:center;gap:9px;background:var(--panel2);
+            border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px}
+  .mood-row .big{font-size:17px;font-weight:700;margin-left:auto}
+
+  .next{width:100%;padding:15px;font-size:16px;background:var(--gold);color:#1a1407;
+        border:none;border-radius:12px;margin-top:4px;font-weight:800;letter-spacing:.4px}
+  .next:active{transform:scale(.98)}
+
+  .log{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;
+       margin-top:10px;max-height:140px;overflow-y:auto;font-size:12px}
+  .log div{padding:3px 0;border-bottom:1px dashed #2a251b;color:var(--muted)}
+  .log div:first-child{color:var(--text)}
+  .log .g{color:var(--green)}.log .r{color:var(--redx)}.log .y{color:var(--gold2)}
+
+  .overlay{position:fixed;inset:0;background:rgba(8,6,3,.85);display:flex;align-items:center;
+           justify-content:center;padding:12px;z-index:10;overflow-y:auto}
+  .modal{background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:20px;
+         max-width:520px;width:100%;margin:auto;box-shadow:0 14px 50px rgba(0,0,0,.6)}
+  .modal h2{color:var(--gold);margin:0 0 4px;font-size:19px}
+  .modal h3{color:var(--gold2);font-size:13px;margin:14px 0 4px}
+  .modal p,.modal .rule{font-size:12.5px;line-height:1.5;margin:6px 0;color:var(--text)}
+  .modal .rule b{color:var(--gold2)}
+  .ev-emoji{font-size:38px;text-align:center;margin-bottom:6px}
+  .opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .opts button{padding:12px;font-size:13px;text-align:left;min-height:auto}
+  .diff{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
+  .diff button{flex-direction:column;padding:11px 6px;text-align:center}
+  .diff .dn{font-size:13px;font-weight:700;color:var(--gold2)}
+  .diff .dd{font-size:10px;color:var(--muted);margin-top:3px;display:block}
+  .hidden{display:none}
+  .center{text-align:center}
+  .big{font-size:48px;margin:4px 0}
+  .tag{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:20px;
+       padding:3px 11px;font-size:11px;color:var(--muted);margin:2px}
+  input{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);
+        color:var(--text);font-size:14px;margin-bottom:8px}
+  .lb{margin-top:6px}
+  .lb-row{display:flex;align-items:center;gap:9px;padding:7px 4px;border-bottom:1px dashed #2a251b;font-size:13px}
+  .lb-rank{width:24px;text-align:center;color:var(--gold);font-weight:700}
+  .lb-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lb-score{color:var(--gold2);font-weight:700}
+  .lb-empty{color:var(--muted);font-size:12.5px;padding:10px 0;text-align:center}
+  @media(min-width:560px){.stats{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="brand">
+      <svg viewBox="0 0 821 108" xmlns="http://www.w3.org/2000/svg"><path d="M4.07 103.963h105.213V4.037H4.071v99.926zm108.714 3.472H.57V.565h112.214v106.87zm85.739-59.496h-23.979V34.69c0-3.852-.256-6.256-.769-7.211-.512-.955-1.643-1.433-3.388-1.433-1.975 0-3.229.581-3.76 1.742-.531 1.161-.797 3.672-.797 7.532v35.404c0 3.704.266 6.12.797 7.25s1.728 1.695 3.588 1.695c1.785 0 2.953-.566 3.503-1.698.551-1.133.826-3.792.826-7.977v-9.58h23.979v2.97c0 7.89-.675 13.485-2.022 16.784-1.348 3.301-4.328 6.192-8.942 8.676-4.613 2.483-10.3 3.724-17.059 3.724-7.025 0-12.815-1.052-17.371-3.154-4.557-2.102-7.575-5.014-9.056-8.733-1.482-3.72-2.222-9.314-2.222-16.784V41.63c0-5.492.228-9.611.684-12.358.455-2.746 1.813-5.39 4.072-7.933 2.258-2.542 5.391-4.543 9.398-6.003 4.006-1.459 8.609-2.189 13.812-2.189 7.063 0 12.891 1.129 17.486 3.386 4.594 2.256 7.612 5.07 9.056 8.44 1.442 3.368 2.164 8.61 2.164 15.725v7.24zm8.601-33.238h24.036l.114 32.202c4.518-.094 6.854-2.166 7.006-6.214l.455-14.877c.151-5.492 1.443-9.196 3.873-11.11h22.156c-2.164 1.851-3.227 5.68-3.189 11.486l.114 13.088c.075 7.91-5.317 12.414-16.176 13.512 10.859 1.099 16.251 5.666 16.176 13.7l-.114 12.146c-.038 5.775 1.025 9.887 3.189 12.335h-22.156c-2.582-1.914-3.873-5.618-3.873-11.11V64.981c0-1.884-.693-3.398-2.079-4.544-1.386-1.145-3.18-1.734-5.382-1.765l-.114 32.296h-24.036V14.701zM325.65 47.939h-23.978V34.69c0-3.852-.256-6.256-.769-7.211-.513-.955-1.643-1.433-3.389-1.433-1.975 0-3.228.581-3.759 1.742-.532 1.161-.798 3.672-.798 7.532v35.404c0 3.704.266 6.12.798 7.25.531 1.13 1.727 1.695 3.588 1.695 1.785 0 2.952-.566 3.503-1.698.55-1.133.826-3.792.826-7.977v-9.58h23.978v2.97c0 7.89-.674 13.485-2.021 16.784-1.349 3.301-4.329 6.192-8.942 8.676-4.614 2.483-10.301 3.724-17.059 3.724-7.025 0-12.815-1.052-17.372-3.154-4.556-2.102-7.575-5.014-9.056-8.733-1.481-3.72-2.221-9.314-2.221-16.784V41.63c0-5.492.228-9.611.683-12.358.456-2.746 1.813-5.39 4.073-7.933 2.259-2.542 5.391-4.543 9.397-6.003 4.006-1.459 8.61-2.189 13.812-2.189 7.063 0 12.891 1.129 17.486 3.386 4.594 2.256 7.613 5.07 9.057 8.44 1.442 3.368 2.163 8.61 2.163 15.725v7.24zm87.714 43.031h-24.035V29.954h-7.006v43.17c0 5.682-.886 9.763-2.659 12.242-1.772 2.48-4.461 4.033-8.065 4.66-3.605.629-9.353.942-17.245.942h-3.756V77.834c2.923 0 4.935-.298 6.037-.895 1.101-.595 1.652-2.636 1.652-6.12V14.7h55.077v76.27zm40.382-56.637c0-3.547-.238-5.814-.712-6.803-.475-.989-1.453-1.483-2.934-1.483-1.252 0-2.212.4-2.876 1.2-.665.8-.996 3.163-.996 7.086v35.591c0 4.426.218 7.157.655 8.192.436 1.036 1.452 1.554 3.047 1.554 1.632 0 2.677-.596 3.132-1.789.456-1.192.684-4.033.684-8.521V34.333zm23.978 25.046c0 7.658-.218 13.08-.654 16.266-.438 3.185-1.804 6.096-4.101 8.733-2.298 2.636-5.402 4.66-9.313 6.073-3.911 1.412-8.468 2.118-13.669 2.118-4.937 0-9.37-.667-13.3-2-3.93-1.334-7.091-3.335-9.483-6.003-2.392-2.668-3.816-5.57-4.272-8.71-.455-3.138-.684-8.63-.684-16.477V46.338c0-7.658.219-13.08.656-16.266.436-3.185 1.803-6.096 4.101-8.733 2.297-2.636 5.401-4.66 9.312-6.073 3.91-1.412 8.467-2.119 13.67-2.119 4.935 0 9.369.668 13.299 2.001 3.93 1.335 7.091 3.335 9.483 6.003 2.393 2.668 3.816 5.571 4.272 8.71.456 3.138.683 8.631.683 16.477v13.04zm82.928-44.631v76.22h-20.956l-.032-51.457-8.345 51.458h-14.863l-8.8-50.28-.028 50.28h-20.96V14.748h31.026c.921 4.583 1.869 9.984 2.846 16.204l3.406 19.388 5.512-35.592h31.194zm41.468 56.071V59.803c0-3.202-.391-5.148-1.168-5.838-.782-.69-2.991-1.083-6.638-1.177v25.046c3.039 0 5.1-.322 6.179-.965 1.083-.643 1.627-2.66 1.627-6.05zm24.033 2.307c0 5.68-.894 9.762-2.675 12.24-1.786 2.48-4.492 4.034-8.118 4.661-3.626.629-9.408.942-17.341.942h-27.737V14.701h46.986v13.23h-22.954V40.83h3.705c7.405 0 13.002.361 16.802 1.083 3.795.722 6.633 2.315 8.515 4.778 1.876 2.464 2.817 6.332 2.817 11.605v14.83zm37.229-9.369c-1.215-8.633-2.431-19.304-3.652-32.014-2.442 14.596-3.98 25.268-4.603 32.014h8.255zm12.706-49.009l13.715 76.22h-24.508l-1.284-13.7h-8.578l-1.443 13.7h-24.788l12.23-76.22h34.656zm41.764 13.041v19.396a38.99 38.99 0 001.766.047c2.204 0 3.731-.447 4.587-1.341.856-.895 1.279-2.754 1.279-5.58v-6.26c0-2.605-.491-4.3-1.48-5.085-.988-.784-3.039-1.177-6.152-1.177zm-23.974-13.041h24.149c6.527 0 11.548.424 15.063 1.271 3.514.848 6.152 2.072 7.917 3.672 1.765 1.601 2.96 3.54 3.589 5.815.629 2.276.941 5.798.941 10.569v6.638c0 4.865-.608 8.412-1.824 10.64-1.215 2.229-3.446 3.939-6.691 5.131-3.25 1.194-7.489 1.79-12.732 1.79h-6.438v30.695h-23.974V14.748zm98.19 60.214V29.766h-7.119v.565c0 14.595-1.897 29.472-5.697 44.63h12.816zM821 104.104h-16.569V90.969H765.7v13.135h-16.522V75.056h4.9c2.584-6.245 4.698-14.46 6.353-24.645 1.649-10.185 2.473-21.32 2.473-33.403V14.7h53.202v60.26H821v29.143z" fill="#E31E24"/><path d="M60.119 40.141l.469-.084c3.84-.683 6.855-1.83 9.083-3.411h-5.888a14.84 14.84 0 01-2.913 1.303l-.751.25v-6.15H55.2v7.027l-.523.042a46.084 46.084 0 01-3.746.144c-4.828 0-8.959-.835-12.373-2.534-3.287-1.62-5.163-3.632-5.163-6.107 0-2.418 1.967-4.38 5.364-5.97 3.45-1.617 7.514-2.416 12.172-2.416 5.583 0 10.014.91 13.23 2.787h5.607c-1.65-1.251-3.907-2.262-6.802-3.013-3.428-.895-7.396-1.346-11.908-1.346-6.361 0-11.792 1.028-16.315 3.063-4.571 2.058-6.586 4.387-6.586 6.895 0 2.618 1.974 5.006 6.402 7.084 4.39 2.06 9.839 3.103 16.372 3.103 1.274 0 2.497-.032 3.668-.094l.601-.032v26.556h4.919V40.14z" fill="#E31E24"/><path fill-rule="evenodd" clip-rule="evenodd" d="M14.521 83.853h33.926l-23.64-44.196-.444-.828h5.206l.16.3 25.947 48.508.443.828H13.95v-4.612h.57zm56.755-48.336H63.46l-.138.085c-.614.377-1.301.713-2.063 1.007v-5.688h-7.2v7.112c-.987.067-2.03.1-3.128.1-4.699 0-8.646-.813-11.862-2.414-3.176-1.565-4.533-3.288-4.533-5.098 0-1.714 1.39-3.395 4.712-4.95 3.266-1.531 7.155-2.307 11.683-2.307 5.56 0 9.8.922 12.778 2.705l.136.082h8.79l-.952-.96c-1.884-1.9-4.715-3.31-8.425-4.273-3.545-.925-7.614-1.384-12.2-1.384-6.482 0-12.083 1.047-16.787 3.165-4.655 2.095-7.255 4.703-7.255 7.922 0 3.296 2.512 5.971 7.054 8.104 4.585 2.15 10.211 3.211 16.86 3.211 1.078 0 2.122-.022 3.13-.066v26.496h7.199v-14.79l8.193 13.13c-2.76.526-5.301 1.31-7.625 2.356-4.654 2.094-7.254 4.704-7.254 7.923 0 3.296 2.511 5.97 7.055 8.103 4.584 2.15 10.211 3.212 16.86 3.212 9.729 0 16.698-1.763 20.73-5.44l1.075-.98h-9.275l-.138.085c-2.718 1.663-6.822 2.532-12.393 2.532-4.698 0-8.644-.814-11.862-2.414-3.175-1.565-4.533-3.29-4.533-5.098 0-1.715 1.391-3.395 4.712-4.95a23.018 23.018 0 014.95-1.642l3.084 4.941.167.268h7.984l-.58-.874-3.314-4.997c5.263.065 9.303.984 12.172 2.702l.136.081h8.788l-.951-.959c-1.884-1.9-4.713-3.312-8.424-4.274-3.545-.925-7.614-1.383-12.201-1.383-.69 0-1.37.011-2.04.035L67.824 52.74l15.4-11.732 1.327-1.01h-8.163l-.157.123-14.97 11.824V41.081c4.487-.857 7.974-2.37 10.402-4.585l1.075-.979h-1.461zm-16.599 3.601l.523-.043V32.05h4.919v6.149l.751-.25a14.78 14.78 0 002.913-1.302h5.888c-2.228 1.581-5.244 2.728-9.083 3.411l-.47.084v27.096H55.2V40.682l-.6.032a69.471 69.471 0 01-3.67.094c-6.532 0-11.98-1.044-16.371-3.103-4.427-2.078-6.402-4.466-6.402-7.084 0-2.508 2.015-4.837 6.586-6.895 4.523-2.035 9.954-3.063 16.315-3.063 4.512 0 8.48.451 11.908 1.346 2.895.75 5.152 1.762 6.802 3.013h-5.606c-3.218-1.877-7.648-2.787-13.231-2.787-4.658 0-8.721.799-12.172 2.416-3.397 1.59-5.364 3.552-5.364 5.97 0 2.475 1.876 4.487 5.163 6.107 3.414 1.699 7.545 2.534 12.373 2.534 1.321 0 2.57-.048 3.746-.144zm16.598-3.036h-.865c-.236.194-.482.382-.74.564h1.607v-.564zM3.501 103.963v.565h106.352V3.472H3.501v100.491zM112.784 108h.57V0H0v108h112.784zM108.713 4.6v98.8H4.641V4.601h104.072zm3.5-3.472v105.743H1.141V1.128h111.072z" fill="#E31E24"/><path d="M70.613 36.646c.23-.183.45-.371.662-.564h-.865c-.236.194-.482.382-.74.564h.943z" fill="#E31E24"/><path d="M71.275 36.082a13.53 13.53 0 01-.662.564h.663v-.564z" fill="#E31E24"/></svg>
+      <div>
+        <h1>Построй команду к IPO</h1>
+        <div class="sub">HR-симулятор · цель 5 млрд ₽/год к 2029</div>
+      </div>
+    </div>
+    <div class="hdr-btns">
+      <button class="icon-btn" id="mute-btn" title="Звук">🔊</button>
+      <button class="icon-btn" id="rec-btn" title="Рекорды">🏆</button>
+      <button class="icon-btn" id="help-btn" title="Правила">?</button>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="stats">
+      <div class="stat"><div class="lbl">Квартал</div><div class="val" id="s-q">—</div></div>
+      <div class="stat"><div class="lbl">Касса</div><div class="val" id="s-cash">—</div></div>
+      <div class="stat"><div class="lbl">Выручка/год</div><div class="val" id="s-rev">—</div></div>
+      <div class="stat"><div class="lbl">Команда</div><div class="val" id="s-team">—</div></div>
+      <div class="stat"><div class="lbl">Управляемость</div><div class="val" id="s-cap">—</div></div>
+    </div>
+
+    <div class="ipo">
+      <div class="top"><span>Путь к IPO</span><span id="ipo-txt">0 / 5000 млн ₽/год</span></div>
+      <div class="bar"><div id="ipo-bar"></div></div>
+    </div>
+
+    <div class="forecast" id="forecast"></div>
+
+    <div class="mood-row">
+      <span style="font-size:20px" id="mood-emoji">🙂</span>
+      <div>
+        <div class="lbl" style="font-size:10px;color:var(--muted);text-transform:uppercase">Вовлечённость</div>
+        <div style="font-size:11px;color:var(--muted)" id="mood-note"></div>
+      </div>
+      <div class="big" id="mood-val">—</div>
+      <button id="b-bonus">🎁 Премии</button>
+    </div>
+
+    <div class="card"><h2>👥 Команда — найм и развитие</h2><div id="roles"></div></div>
+    <div class="card"><h2>🧠 Компетенции (разовые навыки)</h2><div id="upgrades"></div></div>
+
+    <button class="next" id="next">Следующий квартал ▶</button>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<!-- ПРАВИЛА / СТАРТ -->
+<div class="overlay" id="help">
+  <div class="modal">
+    <div class="ev-emoji">💎</div>
+    <h2 style="text-align:center">Как играть</h2>
+    <p class="rule">Ты — <b>HR-директор ГК СКС</b> (сеть ломбардов и комиссионки). Сейчас середина 2026-го. Цель — вывести группу на <b>выручку 5 млрд ₽ в год</b> и подготовить <b>IPO к концу 2029-го</b>. У тебя <b>14 кварталов</b>.</p>
+    <h3>🎯 Цель</h3>
+    <p class="rule">Довести <b>годовую выручку до 5 000 млн ₽</b>. Всё решает команда, которую ты соберёшь.</p>
+    <h3>💰 Касса и выручка</h3>
+    <p class="rule"><b>Выручка</b> — оборот (по нему считается цель). В <b>кассу</b> идёт прибыль: часть выручки <i>минус</i> зарплаты и накладные. На деньги из кассы нанимаешь и развиваешь людей. Большой минус — банкротство.</p>
+    <h3>👥 Найм</h3>
+    <p class="rule">Нанимай <b>пачками</b> (+1 / +5 / +10 / Макс) — сам решай, сколько нужно. За найм платишь разово, плюс каждый берёт <b>зарплату каждый квартал</b>. Лишних можно <b>сократить</b> (−). Один товаровед приносит немного — нужна большая команда.</p>
+    <h3>📚 Повышение (обучение)</h3>
+    <p class="rule">Поднимает <b>средний уровень всей группы</b> → больше выручки (но и зарплата растёт). Чем больше группа, тем дороже.</p>
+    <h3>🧠 Компетенции</h3>
+    <p class="rule">Разовые навыки («Приёмка техники», «Допродажи», «Онлайн-витрина»…) дают <b>% к выручке</b> и другие бонусы навсегда.</p>
+    <h3>🙂 Вовлечённость — главное</h3>
+    <p class="rule">Падает, когда людей <b>больше, чем могут вести</b> HR и управляющие, и при <b>массовом найме</b>. Низкая = люди работают хуже <i>и увольняются</i>. Держи её: HR, управляющие и <b>премии</b>.</p>
+    <h3>⚖️ Управляемость</h3>
+    <p class="rule">🤝 HR ведёт <b>12</b> чел., 👔 управляющий — <b>15</b>. Ёмкость должна быть <b>≥ численности</b>.</p>
+    <div id="diffPick">
+      <h3>Выбери сложность</h3>
+      <div class="diff">
+        <button onclick="startGame('easy')"><span class="dn">Лёгкий</span><span class="dd">старт 16 млн</span></button>
+        <button onclick="startGame('norm')"><span class="dn">Норма</span><span class="dd">старт 10 млн</span></button>
+        <button onclick="startGame('hard')"><span class="dn">Хард</span><span class="dd">старт 6 млн</span></button>
+      </div>
+    </div>
+    <div class="opts"><button class="b-hire hidden" id="helpClose" onclick="closeHelp()">Закрыть ✕</button></div>
+  </div>
+</div>
+
+<!-- СОБЫТИЕ -->
+<div class="overlay hidden" id="event">
+  <div class="modal">
+    <div class="ev-emoji" id="ev-emoji"></div>
+    <h2 id="ev-title"></h2>
+    <p id="ev-text"></p>
+    <div class="opts" id="ev-opts"></div>
+  </div>
+</div>
+
+<!-- РЕКОРДЫ -->
+<div class="overlay hidden" id="records">
+  <div class="modal">
+    <h2 style="text-align:center">🏆 Таблица рекордов</h2>
+    <div class="lb" id="rec-lb"></div>
+    <div class="opts"><button class="b-hire" onclick="document.getElementById('records').classList.add('hidden')">Закрыть ✕</button></div>
+  </div>
+</div>
+
+<!-- ФИНАЛ -->
+<div class="overlay hidden" id="end">
+  <div class="modal center">
+    <div class="big" id="end-emoji"></div>
+    <h2 id="end-title"></h2>
+    <p id="end-text"></p>
+    <div id="end-tags"></div>
+    <div id="saveRow" style="margin-top:14px">
+      <input id="pname" maxlength="24" placeholder="Имя для таблицы рекордов">
+      <button class="b-hire" style="width:100%" onclick="saveScore()">Сохранить результат</button>
+    </div>
+    <h3 style="color:var(--gold2);margin-top:16px;text-align:left">🏆 Топ игроков</h3>
+    <div class="lb" id="end-lb"></div>
+    <div class="opts"><button onclick="location.reload()">Сыграть снова ↻</button></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   ОБЩАЯ ТАБЛИЦА РЕКОРДОВ.
+   Пока пусто — рекорды хранятся локально (у каждого свои).
+   Чтобы сделать ОБЩИЙ топ для всех коллег:
+   1) создай бесплатный проект на supabase.com (вход через GitHub),
+   2) выполни SQL из инструкции (создаст таблицу scores),
+   3) впиши сюда две строки — Project URL и anon public key.
+   ============================================================ */
+const LB_CONFIG={ url:'', key:'' };
+
+/* ===== роли ===== */
+const ROLES={
+  tovaroved:{name:'Товаровед-оценщик',emoji:'💎',type:'prod',contrib:1.2,salary:0.16,hire:0.8,
+    desc:'Принимает и оценивает залоги — главный источник выручки.'},
+  kassir:{name:'Кассир',emoji:'🧾',type:'prod',contrib:0.6,salary:0.09,hire:0.35,
+    desc:'Обслуживает поток клиентов. Дёшево и стабильно.'},
+  market:{name:'Маркетолог',emoji:'📣',type:'buff',contrib:0,salary:0.15,hire:0.7,rev:0.02,cap:0.30,
+    desc:'+2% ко всей выручке за каждого (до +30%).'},
+  upravl:{name:'Управляющий',emoji:'👔',type:'support',contrib:0,salary:0.22,hire:1.0,span:15,rev:0.015,cap:0.30,
+    desc:'Ведёт до 15 чел. +1.5% к выручке за каждого (до +30%).'},
+  hr:{name:'HR-менеджер',emoji:'🤝',type:'support',contrib:0,salary:0.14,hire:0.6,span:12,
+    desc:'Ведёт до 12 чел., держит вовлечённость и снижает текучку.'},
+  ohrana:{name:'Охрана и СБ',emoji:'🛡️',type:'loss',contrib:0,salary:0.11,hire:0.4,
+    desc:'Снижает потери от краж и штрафов (до −50%).'},
+};
+const ORDER=['tovaroved','kassir','market','upravl','hr','ohrana'];
+const UPGRADES=[
+  {id:'tov_tech',role:'tovaroved',name:'Приёмка техники',cost:8,roleRev:0.12,desc:'+12% к выручке товароведов'},
+  {id:'tov_auto',role:'tovaroved',name:'Оценка авто и спецтехники',cost:14,roleRev:0.14,desc:'+14% к выручке товароведов'},
+  {id:'tov_gold',role:'tovaroved',name:'Слитки и ювелирная экспертиза',cost:20,roleRev:0.16,desc:'+16% к выручке товароведов'},
+  {id:'kas_cross',role:'kassir',name:'Допродажи (cross-sell)',cost:7,roleRev:0.25,desc:'+25% к выручке кассиров'},
+  {id:'mkt_online',name:'Онлайн-витрина (Авито, сайт)',cost:12,globalRev:0.10,desc:'+10% ко всей выручке'},
+  {id:'mkt_crm',name:'CRM и удержание клиентов',cost:16,globalRev:0.08,engPassive:3,desc:'+8% к выручке и +3 вовлечённости/квартал'},
+  {id:'upr_mba',name:'Школа управленцев',cost:10,span:5,desc:'+5 к норме управляемости каждого управляющего'},
+  {id:'hr_auto',name:'Автоматизация найма',cost:9,hireDisc:0.25,desc:'найм дешевле на 25%'},
+  {id:'hr_well',name:'Программа благополучия',cost:14,engPassive:8,desc:'+8 вовлечённости/квартал'},
+  {id:'sec_cam',name:'Видеонаблюдение и СБ',cost:8,lossRed:0.6,desc:'потери от ЧП и штрафов −60%'},
+];
+const DIFF={easy:{cash:16,shock:0.6,margin:0.50},norm:{cash:10,shock:1.0,margin:0.45},hard:{cash:6,shock:1.4,margin:0.40}};
+const QUARTERS=(()=>{const a=[];for(let y=2026;y<=2029;y++)for(let q=1;q<=4;q++){if(y===2026&&q<3)continue;a.push({y,q});}return a;})();
+const GOAL=5000, HR_SPAN=12;
+
+let S;
+function freshState(d){return{diff:d,qi:0,cash:DIFF[d].cash,margin:DIFF[d].margin,shock:DIFF[d].shock,
+  engagement:74,upgrades:new Set(),log:[],over:false,
+  g:{tovaroved:{count:4,level:1},kassir:{count:2,level:1},market:{count:0,level:1},
+     upravl:{count:1,level:1},hr:{count:1,level:1},ohrana:{count:0,level:1}}};}
+
+/* ===== ЗВУК ===== */
+let AC=null,muted=false,musicTimer=null,musicOn=false,mi=0;
+const MEL=[262,330,392,523,392,330,294,349,440,587,440,349];
+function ensureAC(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(freq,dur,type='sine',vol=0.2,delay=0){const ac=ensureAC();if(!ac||muted)return;
+  const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0.0001,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+0.02);}
+const sfx={
+  coin(){tone(880,0.08,'square',0.15);tone(1320,0.12,'square',0.13,0.07);},
+  click(){tone(440,0.05,'triangle',0.12);},
+  up(){[523,659,784,1047].forEach((f,i)=>tone(f,0.12,'triangle',0.13,i*0.06));},
+  cash(){tone(1047,0.06,'square',0.14);tone(1568,0.18,'square',0.13,0.06);},
+  bad(){tone(196,0.18,'sawtooth',0.12);tone(155,0.25,'sawtooth',0.12,0.1);},
+  win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,0.3,'triangle',0.16,i*0.12));},
+  lose(){[440,392,330,262].forEach((f,i)=>tone(f,0.35,'sawtooth',0.12,i*0.18));},
+};
+function startMusic(){if(musicOn||muted)return;ensureAC();musicOn=true;
+  musicTimer=setInterval(()=>{if(muted)return;const f=MEL[mi%MEL.length];tone(f,0.5,'sine',0.045);if(mi%2===0)tone(f/2,0.5,'sine',0.025);mi++;},480);}
+function stopMusic(){musicOn=false;if(musicTimer)clearInterval(musicTimer);musicTimer=null;}
+function toggleMute(){muted=!muted;document.getElementById('mute-btn').textContent=muted?'🔇':'🔊';if(muted)stopMusic();else startMusic();}
+
+/* ===== хелперы ===== */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[ri(0,a.length-1)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const m=v=>(Math.abs(v)>=1000?(v/1000).toFixed(2)+' млрд':v.toFixed(1)+' млн');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function logMsg(t,cls=''){S.log.unshift({t,cls});if(S.log.length>40)S.log.pop();}
+function curYear(){return QUARTERS[Math.min(S.qi,QUARTERS.length-1)].y;}
+function inflation(){return 1+0.06*(curYear()-2026);}
+function headcount(){return ORDER.reduce((s,r)=>s+S.g[r].count,0);}
+function levelFactor(l){return 0.5+l*0.3;}
+function has(id){return S.upgrades.has(id);}
+function roleMult(role){let x=1;UPGRADES.forEach(u=>{if(has(u.id)&&u.roleRev&&u.role===role)x+=u.roleRev;});return x;}
+function globalRevPct(){let p=Math.min(ROLES.market.cap,S.g.market.count*ROLES.market.rev)+Math.min(ROLES.upravl.cap,S.g.upravl.count*ROLES.upravl.rev);UPGRADES.forEach(u=>{if(has(u.id)&&u.globalRev)p+=u.globalRev;});return p;}
+function engPassive(){let p=0;UPGRADES.forEach(u=>{if(has(u.id)&&u.engPassive)p+=u.engPassive;});return p;}
+function uprSpan(){let s=ROLES.upravl.span;UPGRADES.forEach(u=>{if(has(u.id)&&u.span)s+=u.span;});return s;}
+function hireDisc(){let d=0;UPGRADES.forEach(u=>{if(has(u.id)&&u.hireDisc)d+=u.hireDisc;});return Math.min(0.6,d);}
+function lossRed(){let r=Math.min(0.5,S.g.ohrana.count*0.06);UPGRADES.forEach(u=>{if(has(u.id)&&u.lossRed)r+=u.lossRed;});return Math.min(0.85,r);}
+function capacity(){return S.g.hr.count*HR_SPAN+S.g.upravl.count*uprSpan();}
+function prodMult(){return 0.4+S.engagement/100*1.0;}
+function rawProd(){let r=0;ORDER.forEach(role=>{const R=ROLES[role];if(R.type==='prod'){const g=S.g[role];r+=g.count*R.contrib*levelFactor(g.level)*roleMult(role);}});return r;}
+function revenue(){return rawProd()*(1+globalRevPct())*prodMult();}
+function salaries(){let s=0;ORDER.forEach(role=>{const g=S.g[role];s+=g.count*ROLES[role].salary*(0.8+g.level*0.08);});return s*inflation();}
+function overhead(){return headcount()*0.04*inflation();}
+function profit(){return revenue()*S.margin-salaries()-overhead();}
+
+/* ===== действия ===== */
+function hireCost(role,n){return ROLES[role].hire*(1-hireDisc())*inflation()*n;}
+function maxHire(role){const c=hireCost(role,1);return c>0?Math.floor(S.cash/c):0;}
+function hire(role,n){if(n<=0)return;const cost=hireCost(role,n);if(S.cash<cost)return;
+  S.cash-=cost;const g=S.g[role],nc=g.count+n;g.level=(g.count*g.level+n*1)/nc;g.count=nc;
+  const soften=Math.min(0.6,S.g.hr.count*0.04);
+  S.engagement=clamp(S.engagement-n/Math.max(headcount(),15)*30*S.shock*(1-soften),0,100);
+  logMsg(`Найм: +${n} ${ROLES[role].name} (−${m(cost)})`,'y');sfx.coin();render();}
+function fire(role,n){const g=S.g[role],k=Math.min(g.count,n);if(k<=0)return;
+  g.count-=k;S.engagement=clamp(S.engagement-k*0.4,0,100);logMsg(`Сокращение: −${k} ${ROLES[role].name}`,'r');sfx.bad();render();}
+function train(role){const g=S.g[role];if(!g.count||g.level>=5)return;
+  const cost=0.15*g.count*Math.ceil(g.level)*inflation();if(S.cash<cost)return;
+  S.cash-=cost;g.level=Math.min(5,g.level+1);S.engagement=clamp(S.engagement+2,0,100);
+  logMsg(`Повышение: ${ROLES[role].name} → ур. ${g.level.toFixed(1)} (−${m(cost)})`,'g');sfx.up();render();}
+function buyUpg(id){const u=UPGRADES.find(x=>x.id===id);if(has(id))return;
+  const cost=u.cost*inflation();if(S.cash<cost)return;S.cash-=cost;S.upgrades.add(id);
+  logMsg(`Внедрено: «${u.name}» (−${m(cost)})`,'g');sfx.cash();render();}
+function bonusPay(){const cost=headcount()*0.06*inflation();if(S.cash<cost||headcount()===0)return;
+  S.cash-=cost;S.engagement=clamp(S.engagement+(100-S.engagement)*0.35,0,100);
+  logMsg(`Выплачены премии команде (−${m(cost)})`,'g');sfx.cash();render();}
+
+/* ===== события ===== */
+const EVENTS=[
+  {emoji:'🏃',title:'Конкурент хантит оценщиков',when:()=>S.g.tovaroved.count>=4,
+   text:()=>{const l=Math.max(1,Math.round(S.g.tovaroved.count*0.15));return `Конкурент зовёт твоих товароведов на большую зарплату. Под ударом ${l} чел.`;},
+   opts:()=>{const l=Math.max(1,Math.round(S.g.tovaroved.count*0.15)),cost=revenue()*0.12+2;return[
+     {t:`Поднять зарплаты, удержать (−${m(cost)})`,fn:()=>{if(S.cash>=cost){S.cash-=cost;S.engagement=clamp(S.engagement+5,0,100);logMsg('Команду удержали контрофертом','g');}else{S.g.tovaroved.count-=l;logMsg(`Денег нет — ${l} товароведов ушли`,'r');}}},
+     {t:`Отпустить ${l} чел.`,fn:()=>{S.g.tovaroved.count-=l;S.engagement=clamp(S.engagement-6,0,100);logMsg(`${l} товароведов ушли к конкуренту`,'r');}},
+   ];}},
+  {emoji:'🔥',title:'Выгорание',when:()=>headcount()>=10,
+   text:()=>'Команда перегружена. Вовлечённость под угрозой.',
+   opts:()=>{const cost=headcount()*0.08+1;return[
+     {t:`Тимбилдинг (−${m(cost)})`,fn:()=>{if(S.cash>=cost){S.cash-=cost;S.engagement=clamp(S.engagement+12,0,100);logMsg('Тимбилдинг поднял настроение','g');}else{S.engagement=clamp(S.engagement-12,0,100);logMsg('Денег нет — выгорание усилилось','r');}}},
+     {t:'Перетерпеть',fn:()=>{S.engagement=clamp(S.engagement-14,0,100);logMsg('Команда выгорает','r');}},
+   ];}},
+  {emoji:'🕵️',title:'Проверка ЦБ',when:()=>true,text:()=>'Регулятор проверяет филиалы. Порядок и СБ снижают штраф.',
+   opts:()=>{const fine=(revenue()*0.08+1)*(1-lossRed());return[
+     {t:`Пройти проверку (штраф −${m(fine)})`,fn:()=>{S.cash-=fine;logMsg('Штраф по проверке −'+m(fine),lossRed()>0.4?'y':'r');}},];}},
+  {emoji:'📈',title:'Скачок цен на золото',when:()=>true,text:()=>'Золото дорожает — залоги выгоднее, разовый приток в кассу.',
+   opts:()=>{const b=revenue()*0.20*S.margin+1;return[
+     {t:`Отлично (+${m(b)})`,fn:()=>{S.cash+=b;logMsg('Скачок цен на золото: +'+m(b),'g');}},];}},
+  {emoji:'💸',title:'ЧП в филиале',when:()=>true,text:()=>'Кража/недостача в одном из филиалов.',
+   opts:()=>{const loss=(revenue()*0.10+1.5)*(1-lossRed());return[
+     {t:`Принять убыток (−${m(loss)})`,fn:()=>{S.cash-=loss;logMsg('Потери от ЧП −'+m(loss),lossRed()>0.4?'y':'r');}},];}},
+  {emoji:'🌟',title:'Готовая команда на рынке',when:()=>S.cash>8,text:()=>'На рынок вышла сильная команда оценщиков: 5 чел., уровень 3.',
+   opts:()=>{const cost=ROLES.tovaroved.hire*5*1.4*inflation()*(1-hireDisc());return[
+     {t:`Нанять всех (−${m(cost)})`,fn:()=>{if(S.cash>=cost){S.cash-=cost;const g=S.g.tovaroved,nc=g.count+5;g.level=(g.count*g.level+5*3)/nc;g.count=nc;S.engagement=clamp(S.engagement-6,0,100);logMsg('Нанята готовая команда из 5 оценщиков','g');}else logMsg('Не хватило денег','r');}},
+     {t:'Пропустить',fn:()=>logMsg('Команду перехватили конкуренты','y')},];}},
+];
+let pendingEvent=null;
+function maybeEvent(after){const pool=EVENTS.filter(e=>e.when());
+  if(Math.random()<0.6&&pool.length){const ev=pick(pool);pendingEvent=after;
+    document.getElementById('ev-emoji').textContent=ev.emoji;
+    document.getElementById('ev-title').textContent=ev.title;
+    document.getElementById('ev-text').textContent=ev.text();
+    const box=document.getElementById('ev-opts');box.innerHTML='';
+    ev.opts().forEach(o=>{const b=document.createElement('button');b.textContent=o.t;
+      b.onclick=()=>{sfx.click();o.fn();closeEvent();};box.appendChild(b);});
+    document.getElementById('event').classList.remove('hidden');}else after();}
+function closeEvent(){document.getElementById('event').classList.add('hidden');const f=pendingEvent;pendingEvent=null;if(f)f();}
+
+/* ===== ход квартала ===== */
+function nextQuarter(){if(S.over)return;sfx.click();
+  maybeEvent(()=>{
+    const rev=revenue(),pr=profit();S.cash+=pr;
+    logMsg(`Q${QUARTERS[S.qi].q} ${QUARTERS[S.qi].y}: выручка ${m(rev)} · прибыль ${pr>=0?'+':''}${m(pr)}`,pr>=0?'g':'r');
+    const hc=headcount(),cov=hc>0?capacity()/hc:1.4;
+    const target=clamp(35+Math.min(cov,1.4)*40+engPassive(),0,100);
+    S.engagement=clamp(S.engagement+(target-S.engagement)*0.4,0,100);
+    if(S.engagement<55){const frac=(55-S.engagement)/100*0.6;let lost=0;
+      ORDER.forEach(role=>{const g=S.g[role],q=Math.round(g.count*frac);g.count=Math.max(0,g.count-q);lost+=q;});
+      if(lost>0)logMsg(`Из-за низкой вовлечённости уволилось ${lost} чел.`,'r');}
+    S.qi++;checkEnd();render();});}
+function checkEnd(){if(S.over)return;
+  if(revenue()*4>=GOAL){endGame('win');return;}
+  if(S.cash<-3){endGame('bankrupt');return;}
+  if(headcount()===0){endGame('empty');return;}
+  if(S.qi>=QUARTERS.length){endGame('timeout');return;}}
+function endGame(type){S.over=true;const rr=revenue()*4;let emoji,title,text,tags=[];
+  if(type==='win'){const q=QUARTERS[Math.min(S.qi,QUARTERS.length-1)];emoji='🏆';title='IPO состоялось!';
+    text=`Ты вывел(а) ГК СКС на выручку ${m(rr)}/год к ${q.y} году и подготовил(а) команду к IPO!`;
+    tags=['🏆 Легендарный HRD','💎 Архитектор команды'];sfx.win();}
+  else if(type==='bankrupt'){emoji='💸';title='Банкротство';
+    text=`Касса ушла в минус (${m(S.cash)}). Рост должен опираться на прибыль.`;tags=['📉 Урок усвоен'];sfx.lose();}
+  else if(type==='empty'){emoji='🚪';title='Команда разбежалась';
+    text='Все ушли. Без вовлечённости людей не удержать, а без людей нет выручки.';tags=['🤝 Вовлечённость — это инвестиция'];sfx.lose();}
+  else{emoji='⏳';title='2029 год завершён';
+    text=`К концу 2029-го выручка вышла на ${m(rr)}/год из 5000 для IPO.`;
+    if(rr>=3500)tags=['🥈 Почти у цели','Сильный HRD'];
+    else if(rr>=2000)tags=['🥉 Крепкая команда','Уверенный кадровик'];
+    else if(rr>=800)tags=['📊 Стабильный рост','Кадровик-практик'];
+    else tags=['🌱 Только разогнались','HRD-стажёр'];sfx.lose();}
+  window.lastResult={score:Math.round(rr),won:type==='win',difficulty:S.diff,quarter:S.qi+1};
+  document.getElementById('end-emoji').textContent=emoji;
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-text').textContent=text;
+  document.getElementById('end-tags').innerHTML=tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  document.getElementById('saveRow').innerHTML='<input id="pname" maxlength="24" placeholder="Имя для таблицы рекордов"><button class="b-hire" style="width:100%" onclick="saveScore()">Сохранить результат</button>';
+  document.getElementById('end').classList.remove('hidden');
+  renderLB('end-lb');}
+
+/* ===== таблица рекордов ===== */
+function lbMode(){return (LB_CONFIG.url&&LB_CONFIG.key)?'remote':'local';}
+function lbLocalRaw(){try{return JSON.parse(localStorage.getItem('sks_lb')||'[]');}catch(e){return[];}}
+async function lbFetch(){
+  if(lbMode()==='remote'){try{
+    const r=await fetch(`${LB_CONFIG.url}/rest/v1/scores?select=name,score,won&order=score.desc&limit=15`,
+      {headers:{apikey:LB_CONFIG.key,Authorization:'Bearer '+LB_CONFIG.key}});
+    if(!r.ok)throw 0;return await r.json();}catch(e){}}
+  return lbLocalRaw().sort((a,b)=>b.score-a.score).slice(0,15);}
+async function lbSubmit(entry){
+  if(lbMode()==='remote'){try{
+    await fetch(`${LB_CONFIG.url}/rest/v1/scores`,{method:'POST',
+      headers:{apikey:LB_CONFIG.key,Authorization:'Bearer '+LB_CONFIG.key,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify(entry)});return;}catch(e){}}
+  const a=lbLocalRaw();a.push(entry);localStorage.setItem('sks_lb',JSON.stringify(a));}
+async function renderLB(elId){const el=document.getElementById(elId);if(!el)return;el.innerHTML='<div class="lb-empty">Загрузка…</div>';
+  const rows=await lbFetch();
+  if(!rows.length){el.innerHTML='<div class="lb-empty">Пока пусто — стань первым!</div>';return;}
+  el.innerHTML=rows.map((r,i)=>`<div class="lb-row"><span class="lb-rank">${i+1}</span><span class="lb-name">${esc(r.name)} ${r.won?'🏆':''}</span><span class="lb-score">${(r.score/1000).toFixed(2)} млрд</span></div>`).join('');}
+async function saveScore(){const e=window.lastResult;if(!e)return;
+  const name=(document.getElementById('pname').value||'Аноним').trim().slice(0,24);
+  document.getElementById('saveRow').innerHTML='<span style="color:var(--green)">✓ Результат сохранён</span>';
+  await lbSubmit({name,score:e.score,won:e.won,difficulty:e.difficulty,quarter:e.quarter});
+  renderLB('end-lb');sfx.cash();}
+
+/* ===== рендер ===== */
+function render(){const q=QUARTERS[Math.min(S.qi,QUARTERS.length-1)];
+  document.getElementById('s-q').innerHTML=`Q${q.q} ${q.y}<br><small>${S.qi+1}/${QUARTERS.length}</small>`;
+  const cashEl=document.getElementById('s-cash');cashEl.textContent=m(S.cash)+' ₽';cashEl.style.color=S.cash<2?'var(--redx)':'var(--text)';
+  document.getElementById('s-rev').textContent=m(revenue()*4);
+  document.getElementById('s-team').textContent=headcount()+' чел';
+  const cap=capacity(),hc=headcount(),capEl=document.getElementById('s-cap');
+  capEl.innerHTML=`${hc} / ${cap}<br><small>чел / ёмкость</small>`;capEl.style.color=hc>cap?'var(--redx)':'var(--green)';
+  const rr=revenue()*4;document.getElementById('ipo-bar').style.width=Math.min(100,rr/GOAL*100)+'%';
+  document.getElementById('ipo-txt').textContent=`${Math.round(rr)} / 5000 млн ₽/год`;
+  const pr=profit();
+  document.getElementById('forecast').innerHTML=
+    `📊 <b>Прогноз квартала:</b> выручка <b>${m(revenue())}</b> · ЗП ${m(salaries())} · накладные ${m(overhead())} → прибыль <b style="color:${pr>=0?'var(--green)':'var(--redx)'}">${pr>=0?'+':''}${m(pr)}</b><br>`+
+    `🎯 Бонусы: команда +${Math.round(globalRevPct()*100)}% · вовлечённость ×${prodMult().toFixed(2)}`;
+  const e=Math.round(S.engagement);const mv=document.getElementById('mood-val');mv.textContent=e+'%';
+  mv.style.color=e>=70?'var(--green)':e>=50?'var(--gold2)':'var(--redx)';
+  document.getElementById('mood-emoji').textContent=e>=70?'😊':e>=50?'😐':'😟';
+  document.getElementById('mood-note').textContent=hc>cap?'⚠️ людей больше нормы — вовлечённость падает':(e<55?'⚠️ текучка: люди увольняются':'команда в норме');
+  const bonusCost=hc*0.06*inflation(),bb=document.getElementById('b-bonus');
+  bb.textContent=`🎁 Премии −${m(bonusCost)}`;bb.disabled=S.cash<bonusCost||hc===0;
+  const rw=document.getElementById('roles');rw.innerHTML='';
+  ORDER.forEach(role=>{const R=ROLES[role],g=S.g[role];
+    const c1=hireCost(role,1),c5=hireCost(role,5),c10=hireCost(role,10),mx=maxHire(role);
+    const trainCost=0.15*g.count*Math.ceil(g.level)*inflation();let extra='';
+    if(R.type==='prod')extra=` · вклад ${(R.contrib*levelFactor(g.level)*roleMult(role)).toFixed(2)}/чел`;
+    if(role==='market')extra=` · сейчас +${Math.round(Math.min(R.cap,g.count*R.rev)*100)}% выручки`;
+    if(role==='upravl')extra=` · ведёт ${g.count*uprSpan()} чел, +${Math.round(Math.min(R.cap,g.count*R.rev)*100)}% выручки`;
+    if(role==='hr')extra=` · ведёт ${g.count*HR_SPAN} чел`;
+    if(role==='ohrana')extra=` · потери −${Math.round(lossRed()*100)}%`;
+    const d=document.createElement('div');d.className='role';
+    d.innerHTML=`<div class="head"><span class="ava">${R.emoji}</span><span class="nm">${R.name}</span>
+        <span class="cnt">${g.count} чел<br><small style="color:var(--muted)">ур. ${g.level.toFixed(1)} · ЗП ${m(ROLES[role].salary*(0.8+g.level*0.08)*inflation())}</small></span></div>
+      <div class="desc">${R.desc}${extra}</div>
+      <div class="acts">
+        <button class="b-hire" ${S.cash<c1?'disabled':''} onclick="hire('${role}',1)">+1<br><small>${m(c1)}</small></button>
+        <button class="b-hire" ${S.cash<c5?'disabled':''} onclick="hire('${role}',5)">+5<br><small>${m(c5)}</small></button>
+        <button class="b-hire" ${S.cash<c10?'disabled':''} onclick="hire('${role}',10)">+10<br><small>${m(c10)}</small></button>
+        <button ${mx<1?'disabled':''} onclick="hire('${role}',${mx})">Макс<br><small>${mx} чел</small></button>
+        <button class="b-fire" ${g.count<1?'disabled':''} onclick="fire('${role}',5)">−5</button>
+        <button class="b-train" ${(!g.count||g.level>=5||S.cash<trainCost)?'disabled':''} onclick="train('${role}')">📚 Повышение ${g.level>=5?'(макс)':'−'+m(trainCost)}</button>
+      </div>`;rw.appendChild(d);});
+  const uw=document.getElementById('upgrades');uw.innerHTML='';
+  UPGRADES.forEach(u=>{const owned=has(u.id),cost=u.cost*inflation();
+    const d=document.createElement('div');d.className='upg'+(owned?' owned':'');
+    d.innerHTML=`<div class="info"><div class="un">${u.name}</div><div class="ud">${u.desc}</div></div>`+
+      (owned?`<span class="owned-tag">✓ есть</span>`:`<button class="b-hire" ${S.cash<cost?'disabled':''} onclick="buyUpg('${u.id}')">−${m(cost)}</button>`);
+    uw.appendChild(d);});
+  document.getElementById('log').innerHTML=S.log.map(l=>`<div class="${l.cls}">${l.t}</div>`).join('');
+  document.getElementById('next').disabled=S.over;}
+
+/* ===== старт / правила / рекорды ===== */
+function startGame(diff){S=freshState(diff);ensureAC();startMusic();
+  logMsg(`Старт (${diff==='easy'?'Лёгкий':diff==='hard'?'Хард':'Норма'}): 4 товароведа, 2 кассира, управляющий и HR. Касса ${m(S.cash)}. Вперёд к IPO!`,'y');
+  document.getElementById('help').classList.add('hidden');
+  document.getElementById('diffPick').classList.add('hidden');
+  document.getElementById('helpClose').classList.remove('hidden');
+  document.getElementById('game').classList.remove('hidden');render();}
+function closeHelp(){document.getElementById('help').classList.add('hidden');}
+document.getElementById('help-btn').onclick=()=>document.getElementById('help').classList.remove('hidden');
+document.getElementById('rec-btn').onclick=()=>{document.getElementById('records').classList.remove('hidden');renderLB('rec-lb');};
+document.getElementById('mute-btn').onclick=toggleMute;
+document.getElementById('next').onclick=nextQuarter;
+document.getElementById('b-bonus').onclick=bonusPay;
+</script>
+</body>
+</html>
